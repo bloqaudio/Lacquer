@@ -2,8 +2,17 @@ local _, ns = ...
 
 local ARROW_TEXT = { "title", "status", "tta" }
 
+-- Quest Pilot ships its own TomTom copy and points the TomTom global at it, so
+-- the real addon is captured as it finishes loading, while it is still global.
+local tomtom
+
 ns.RegisterSkin({
 	id = "TomTom",
+	prepare = function()
+		if _G.TomTom ~= _G.TomTomEmbedded then
+			tomtom = _G.TomTom
+		end
+	end,
 	apply = function(skin, P)
 		-- The arrow's art is TomTom's own theme; only its text follows the suite.
 		local arrow = _G.TomTomCrazyArrow
@@ -24,7 +33,9 @@ ns.RegisterSkin({
 			end
 		end
 
-		skin:Hook(_G.TomTom, "ShowHideCoordBlock", styleBlock)
+		if tomtom then
+			skin:Hook(tomtom, "ShowHideCoordBlock", styleBlock)
+		end
 		styleBlock()
 
 		-- TomTom keeps its settings pages private. Each is a canvas page with
