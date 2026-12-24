@@ -3,7 +3,10 @@ set -euo pipefail
 
 VERSION_URL="${WOW_UI_VERSION_URL:-https://raw.githubusercontent.com/Gethe/wow-ui-source/live/version.txt}"
 
-version_raw="$(curl -fsSL "${VERSION_URL}" | tr -d '\r\n')"
+if ! version_raw="$(curl -fsSL --retry 5 --connect-timeout 10 --max-time 30 "${VERSION_URL}" | tr -d '\r\n')"; then
+  echo "Could not fetch version from ${VERSION_URL}" >&2
+  exit 1
+fi
 if [[ ! "${version_raw}" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)\.[0-9]+$ ]]; then
   echo "Unexpected version format from ${VERSION_URL}: ${version_raw}" >&2
   exit 1
