@@ -9,12 +9,15 @@ if [[ ! -f "${TOC_FILE}" ]]; then
   exit 1
 fi
 
+# Assigned first because set -e ignores failures inside process substitution.
+metadata="$("${SCRIPT_DIR}/retail-release-metadata.sh")"
+
 while IFS='=' read -r key value; do
   case "${key}" in
     version_raw) version_raw="${value}" ;;
     interface) new_interface="${value}" ;;
   esac
-done < <("${SCRIPT_DIR}/retail-release-metadata.sh")
+done <<< "${metadata}"
 
 current_interface="$(awk -F': *' '/^## Interface:/{gsub(/\r/, "", $2); print $2; exit}' "${TOC_FILE}")"
 if [[ -z "${current_interface}" ]]; then
